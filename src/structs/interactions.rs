@@ -141,6 +141,9 @@ pub struct ApplicationCommandOption {
   /// If autocomplete interactions are enabled for this `STRING`, `INTEGER`, or `NUMBER` type option
   #[serde(skip_serializing_if = "Option::is_none")]
   pub autocomplete: Option<bool>,
+  /// [File types to filter for](https://docs.discord.com/developers/reference#file-type-filtering); can be `image`, `video`, `audio`, or any dot-prefixed extension such as `.pdf`; max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub file_types: Option<Vec<String>>,
 }
 
 /// Discord Application Command Option Choice Object

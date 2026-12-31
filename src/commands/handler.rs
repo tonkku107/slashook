@@ -342,6 +342,11 @@ impl CommandHandler {
           let value = OptionValue::Boolean(checkbox.value.unwrap_or_default());
           input.args.insert(checkbox.custom_id, value);
         },
+        Component::ColorPicker(color_picker) => {
+          if let Some(value) = color_picker.value {
+            input.args.insert(color_picker.custom_id, OptionValue::Integer(value.0.into()));
+          }
+        },
         _ => {}
       }
     }
@@ -549,6 +554,11 @@ impl CommandInput {
   /// Returns true if the interaction is for a channel select menu
   pub fn is_channel_select(&self) -> bool {
     self.component_type.as_ref().is_some_and(|t| matches!(t, ComponentType::CHANNEL_SELECT))
+  }
+
+  /// Returns true if the interaction is for a menu action item
+  pub fn is_menu_action_item(&self) -> bool {
+    self.component_type.as_ref().is_some_and(|t| matches!(t, ComponentType::MENU_ACTION_ITEM))
   }
 
   /// Returns true if the interaction is for autocompletion

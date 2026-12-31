@@ -66,6 +66,14 @@ pub enum ComponentType {
   CHECKBOX_GROUP = 22,
   /// Single checkbox for yes/no choice
   CHECKBOX = 23,
+  /// Expandable group of components
+  COLLAPSIBLE = 24,
+  /// Menu for additional actions
+  OVERFLOW_MENU = 25,
+  /// Action item for an Overflow Menu
+  MENU_ACTION_ITEM = 26,
+  /// Color selection input
+  COLOR_PICKER = 28,
   /// A component that hasn't been implemented yet
   #[serde(other)]
   UNKNOWN,
@@ -107,6 +115,14 @@ pub enum Component {
   CheckboxGroup(CheckboxGroup),
   /// Single checkbox for yes/no choice
   Checkbox(Checkbox),
+  /// Expandable group of components
+  Collapsible(Collapsible),
+  /// Menu for additional actions
+  OverflowMenu(OverflowMenu),
+  /// Action item for an Overflow Menu
+  MenuActionItem(Box<MenuActionItem>),
+  /// Color selection input
+  ColorPicker(ColorPicker),
   /// A component that hasn't been implemented yet
   Unknown,
 }
@@ -144,6 +160,7 @@ pub struct ActionRow {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Components inside this row
   pub components: Vec<Component>,
@@ -159,20 +176,27 @@ pub struct Button {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// One of [button styles](ButtonStyle)
   pub style: ButtonStyle,
   /// Text that appears on the button, max 80 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub label: Option<String>,
   /// An emoji to be shown on the button
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub emoji: Option<Emoji>,
   /// A developer-defined identifier for the button, max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub custom_id: Option<String>,
   /// Identifier for a purchasable [SKU](super::monetization::SKU), only available when using premium-style buttons
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub sku_id: Option<Snowflake>,
   /// A url for link-style buttons
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub url: Option<String>,
   /// Whether the button is disabled (default `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub disabled: Option<bool>,
 }
 
@@ -204,25 +228,33 @@ pub struct SelectMenu {
   #[serde(rename = "type")]
   pub(crate) component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A developer-defined identifier for the select menu, max 100 characters
   pub custom_id: String,
   /// Specified choices in a select menu (only required and available for string selects; max 25)
-  #[serde(default)]
+  #[serde(default, skip_serializing_if = "Option::is_none")]
   pub options: Option<Vec<SelectOption>>,
   /// List of channel types to include in the channel select component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub channel_types: Option<Vec<ChannelType>>,
   /// Custom placeholder text if nothing is selected or default, max 150 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub placeholder: Option<String>,
   /// List of default values for auto-populated select menu components; number of default values must be in the range defined by `min_values` and `max_values`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default_values: Option<Vec<DefaultValue>>,
   /// The minimum number of items that must be chosen; default 1, min 0, max 25
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// The maximum number of items that can be chosen; default 1, max 25
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether the select menu is required to answer in a modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// Whether select menu is disabled in a message (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub disabled: Option<bool>,
   /// Resolved entities from selected options
   #[serde(skip_serializing)]
@@ -254,10 +286,13 @@ pub struct SelectOption {
   /// The dev-defined value of the option, max 100 characters
   pub value: String,
   /// An additional description of the option, max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// An emoji to be shown with the option
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub emoji: Option<Emoji>,
   /// Will render this option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -293,6 +328,7 @@ pub struct TextInput {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A developer-defined identifier for the input, max 100 characters
   pub custom_id: String,
@@ -304,14 +340,19 @@ pub struct TextInput {
   #[deprecated = "Use the Label component instead"]
   pub label: String,
   /// The minimum input length for a text input, min 0, max 4000
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_length: Option<i64>,
   /// The maximum input length for a text input, min 1, max 4000
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_length: Option<i64>,
   /// Whether this component is required to be filled (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// A pre-filled value for this component, max 4000 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub value: Option<String>,
   /// Custom placeholder text if the input is empty; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub placeholder: Option<String>,
 }
 
@@ -325,6 +366,9 @@ pub enum TextInputStyle {
   SHORT = 1,
   /// A multi-line input
   PARAGRAPH = 2,
+  /// Text input style that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
 }
 
 /// A Section component
@@ -333,6 +377,7 @@ pub struct Section {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// One to three child components representing the content of the section that is contextually associated to the accessory
   pub components: Vec<Component>,
@@ -346,6 +391,7 @@ pub struct TextDisplay {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Text that will be displayed similar to a message
   #[serde(default)]
@@ -358,13 +404,40 @@ pub struct Thumbnail {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A url or attachment provided as an [unfurled media item](UnfurledMediaItem)
   pub media: UnfurledMediaItem,
   /// Alt text for the media, max 1024 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
+  /// A [thumbnail size](ThumbnailSize). Defaults to `LARGE_RESPONSIVE`
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub size: Option<ThumbnailSize>,
+}
+
+/// Discord Thumbnail Sizes
+#[derive(Serialize_repr, Deserialize_repr, Default, Clone, Debug)]
+#[repr(u8)]
+#[allow(non_camel_case_types)]
+pub enum ThumbnailSize {
+  /// Large responsive
+  #[default]
+  LARGE_RESPONSIVE = 0,
+  /// Large
+  LARGE = 1,
+  /// Medium Responsive
+  MEDIUM_RESPONSIVE = 2,
+  /// Medium
+  MEDIUM = 3,
+  /// Small
+  SMALL = 4,
+  /// Thumbnail size that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
 }
 
 /// A Media Gallery component
@@ -373,6 +446,7 @@ pub struct MediaGallery {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// 1 to 10 media gallery items
   pub items: Vec<MediaGalleryItem>,
@@ -384,8 +458,10 @@ pub struct MediaGalleryItem {
   /// A url or attachment provided as an [unfurled media item](UnfurledMediaItem)
   pub media: UnfurledMediaItem,
   /// Alt text for the media, max 1024 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Whether the media should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
 }
 
@@ -395,10 +471,12 @@ pub struct File {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// This unfurled media item is unique in that it **only** supports attachment references using the `attachment://<filename>` syntax
   pub file: UnfurledMediaItem,
   /// Whether the media should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
   /// The name of the file. This field is ignored and provided by the API as part of the response
   #[serde(skip_serializing)]
@@ -414,10 +492,13 @@ pub struct Separator {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Whether a visual divider should be displayed in the component. Defaults to `true`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub divider: Option<bool>,
   /// Size of separator padding. Defaults to [`SeparatorSpacing::SMALL`]
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spacing: Option<SeparatorSpacing>,
 }
 
@@ -441,13 +522,43 @@ pub struct Container {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Child components that are encapsulated within the Container
   pub components: Vec<Component>,
   /// Color for the accent on the container as RGB from `0x000000` to `0xFFFFFF`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub accent_color: Option<Color>,
   /// Whether the container should be a spoiler (or blurred out). Defaults to `false`.
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
+}
+
+/// A Collapsible component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Collapsible {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub id: Option<i64>,
+  /// 1 to 10 collapsible items
+  pub items: Vec<CollapsibleItem>,
+}
+
+/// Discord Collapsible Item Object
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct CollapsibleItem {
+  /// Text displayed for the item; 1-100 characters
+  pub label: String,
+  /// Text displayed below the label; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+  /// Whether the item is expanded when the message is first displayed (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub expanded: Option<bool>,
+  /// Components shown when the item is expanded; at least 1
+  pub components: Vec<Component>,
 }
 
 /// A Label component
@@ -461,6 +572,7 @@ pub struct Label {
   #[serde(default)]
   pub label: String,
   /// An optional description text for the label
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// The component within the label
   pub component: Box<Component>,
@@ -472,16 +584,24 @@ pub struct FileUpload {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// ID for the file upload; 1-100 characters
   pub custom_id: String,
   /// Minimum number of items that must be uploaded (defaults to 1); min 0, max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// Maximum number of items that can be uploaded (defaults to 1); max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether the file upload requires files to be uploaded before submitting the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
+  /// [File types to filter for](https://docs.discord.com/developers/reference#file-type-filtering); can be `image`, `video`, `audio`, or any dot-prefixed extension such as `.pdf`; max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub file_types: Option<Vec<String>>,
   /// IDs of the uploaded files found in the [resolved data](InteractionDataResolved)
+  #[serde(skip_serializing)]
   pub values: Option<Vec<Snowflake>>,
 }
 
@@ -491,6 +611,7 @@ pub struct RadioGroup {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
@@ -498,8 +619,10 @@ pub struct RadioGroup {
   #[serde(default)]
   pub options: Vec<RadioGroupOption>,
   /// Whether a selection is required to submit the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// The value of the selected option, or `None` if no option is selected
+  #[serde(skip_serializing)]
   pub value: Option<String>,
 }
 
@@ -511,8 +634,10 @@ pub struct RadioGroupOption {
   /// User-facing label of the option; max 100 characters
   pub label: String,
   /// Optional description for the option; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Shows the option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -522,6 +647,7 @@ pub struct CheckboxGroup {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
@@ -529,12 +655,16 @@ pub struct CheckboxGroup {
   #[serde(default)]
   pub options: Vec<CheckboxGroupOption>,
   /// Minimum number of items that must be chosen; min 0, max 10 (defaults to 1);
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// Maximum number of items that can be chosen; min 1, max 10 (defaults to the number of options)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether selecting within the group is required (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// The values of the selected options, or an empty array `[]` if no options are selected
+  #[serde(skip_serializing)]
   pub values: Option<Vec<String>>,
 }
 
@@ -546,8 +676,10 @@ pub struct CheckboxGroupOption {
   /// User-facing label of the option; max 100 characters
   pub label: String,
   /// Optional description for the option; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Shows the option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -557,13 +689,106 @@ pub struct Checkbox {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
   /// Whether the checkbox is selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
   /// The state of the checkbox (`true` if checked, `false` if unchecked)
+  #[serde(skip_serializing)]
   pub value: Option<bool>,
+}
+
+/// An Overflow Menu component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct OverflowMenu {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub id: Option<i64>,
+  /// 1 to 8 groups; max 8 Menu Action Items across all groups
+  pub groups: Vec<OverflowMenuGroup>,
+}
+
+/// Discord Overflow Menu Group Object
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct OverflowMenuGroup {
+  /// Header text displayed above the group; 1-80 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub label: Option<String>,
+  /// 1 to 8 Menu Action Items
+  pub components: Vec<MenuActionItem>,
+}
+
+/// A Menu Action Item component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct MenuActionItem {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub id: Option<i64>,
+  /// Developer-defined identifier for the item; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub custom_id: Option<String>,
+  /// Text that appears on the item; 1-80 characters
+  pub label: String,
+  /// A [menu action item style](MenuActionItemStyle) (defaults to `DEFAULT`)
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub style: Option<MenuActionItemStyle>,
+  /// Text that appears below the label; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub description: Option<String>,
+  /// URL for link-style items; max 512 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub url: Option<String>,
+  /// An emoji to be shown on the item
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub emoji: Option<Emoji>,
+  /// Whether the item is disabled (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub disabled: Option<bool>,
+}
+
+/// Discord Menu Action Item Styles
+#[derive(Serialize_repr, Deserialize_repr, Default, Clone, Debug)]
+#[repr(u8)]
+#[allow(non_camel_case_types)]
+pub enum MenuActionItemStyle {
+  /// A standard action
+  #[default]
+  DEFAULT = 1,
+  /// An action with irreversible consequences
+  DANGER = 2,
+  /// Navigates to a URL
+  LINK = 3,
+  /// A menu action item style that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
+}
+
+/// A Color Picker component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct ColorPicker {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub id: Option<i64>,
+  /// Developer-defined identifier for the input; 1-100 characters
+  pub custom_id: String,
+  /// Whether a color is required to submit the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub required: Option<bool>,
+  /// Color that is pre-selected when the modal opens, from `0x000000` (`0`) to `0xFFFFFF` (`16777215`)
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub default: Option<Color>,
+  /// The selected color, or `None` if required is `false` and no color is selected
+  #[serde(skip_serializing)]
+  pub value: Option<Color>,
 }
 
 /// Discord Unfurled Media Item Object
@@ -869,6 +1094,28 @@ impl Components {
 
     self
   }
+
+  /// Adds a color picker to the last label\
+  /// Note: color pickers are only valid for modals.
+  ///
+  /// ## Panics
+  /// Will panic if the label cannot fit any more color pickers
+  pub fn add_color_picker(mut self, color_picker: ColorPicker) -> Self {
+    let component = self.0.pop().expect("No label abailable");
+
+    match component {
+      Component::Label(mut label) => {
+        let Component::Unknown = *label.component else {
+          panic!("The label can only contain one component.");
+        };
+        label = label.set_component(Component::ColorPicker(color_picker));
+        self.0.push(Component::Label(label));
+      },
+      _ => panic!("Component is not a label"),
+    }
+
+    self
+  }
 }
 
 impl ActionRow {
@@ -899,6 +1146,7 @@ impl ActionRow {
       match component {
         Component::Button(_) => used_slots += 1,
         Component::SelectMenu(_) => used_slots += 5,
+        Component::OverflowMenu(_) => used_slots += 1,
         _ => {}
       }
     }
@@ -1405,6 +1653,7 @@ impl Thumbnail {
       media: UnfurledMediaItem::new(url),
       description: None,
       spoiler: None,
+      size: None,
     }
   }
 
@@ -1441,6 +1690,12 @@ impl Thumbnail {
   /// ```
   pub fn set_spoiler(mut self, spoiler: bool) -> Self {
     self.spoiler = Some(spoiler);
+    self
+  }
+
+  /// Sets the thumbnail size
+  pub fn set_thumbnail_size(mut self, size: ThumbnailSize) -> Self {
+    self.size = Some(size);
     self
   }
 }
@@ -1656,6 +1911,65 @@ impl Container {
   }
 }
 
+impl Collapsible {
+  /// Creates a new collapsible
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::COLLAPSIBLE,
+      id: None,
+      items: Vec::new(),
+    }
+  }
+
+  /// Add an item to the collapsible
+  pub fn add_item(mut self, item: CollapsibleItem) -> Self {
+    self.items.push(item);
+    self
+  }
+
+  /// Set the items on the collapsible
+  pub fn set_items(mut self, items: Vec<CollapsibleItem>) -> Self {
+    self.items = items;
+    self
+  }
+}
+
+impl CollapsibleItem {
+  /// Creates a new collapsible item
+  pub fn new<T: ToString>(label: T) -> Self {
+    Self {
+      label: label.to_string(),
+      description: None,
+      expanded: None,
+      components: Vec::new(),
+    }
+  }
+
+  /// Set the label of the collapsible item
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = label.to_string();
+    self
+  }
+
+  /// Set the description of the collapsible item
+  pub fn set_description<T: ToString>(mut self, description: T) -> Self {
+    self.description = Some(description.to_string());
+    self
+  }
+
+  /// Set the expanded state of the collapsible item
+  pub fn set_expanded(mut self, expanded: bool) -> Self {
+    self.expanded = Some(expanded);
+    self
+  }
+
+  /// Add a component to the collapsible item
+  pub fn add_component<C: Into<Component>>(mut self, component: C) -> Self {
+    self.components.push(component.into());
+    self
+  }
+}
+
 impl Label {
   /// Creates a new Label. Component can be set with [`set_component`](Label::set_component) or [`Components`]
   /// ```
@@ -1725,6 +2039,7 @@ impl FileUpload {
       min_values: None,
       max_values: None,
       required: None,
+      file_types: None,
       values: None,
     }
   }
@@ -1774,6 +2089,12 @@ impl FileUpload {
   /// ```
   pub fn set_required(mut self, required: bool) -> Self {
     self.required = Some(required);
+    self
+  }
+
+  /// Set file type filter of the file upload
+  pub fn set_file_types<T: ToString>(mut self, file_types: Vec<T>) -> Self {
+    self.file_types = Some(file_types.into_iter().map(|t| t.to_string()).collect());
     self
   }
 }
@@ -2105,6 +2426,151 @@ impl Checkbox {
   }
 }
 
+impl OverflowMenu {
+  /// Creates a new overflow menu
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::OVERFLOW_MENU,
+      id: None,
+      groups: Vec::new(),
+    }
+  }
+
+  /// Add a group to the overflow menu
+  pub fn add_group(mut self, group: OverflowMenuGroup) -> Self {
+    self.groups.push(group);
+    self
+  }
+
+  /// Set the groups on the overflow menu
+  pub fn set_groups(mut self, groups: Vec<OverflowMenuGroup>) -> Self {
+    self.groups = groups;
+    self
+  }
+}
+
+impl OverflowMenuGroup {
+  /// Creates a new overflow menu groups
+  pub fn new() -> Self {
+    Self {
+      label: None,
+      components: Vec::new()
+    }
+  }
+
+  /// Set a label on the overflow menu group
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = Some(label.to_string());
+    self
+  }
+
+  /// Add a menu action item to the overflow menu group
+  pub fn add_item(mut self, item: MenuActionItem) -> Self {
+    self.components.push(item);
+    self
+  }
+
+  /// Set the items on the overflow menu group
+  pub fn set_items(mut self, items: Vec<MenuActionItem>) -> Self {
+    self.components = items;
+    self
+  }
+}
+
+impl MenuActionItem {
+  /// Creates a new menu action item
+  pub fn new<T: ToString>(label: T) -> Self {
+    Self {
+      component_type: ComponentType::MENU_ACTION_ITEM,
+      id: None,
+      custom_id: None,
+      label: label.to_string(),
+      style: None,
+      description: None,
+      url: None,
+      emoji: None,
+      disabled: None
+    }
+  }
+
+  /// Set the custom_id for a menu action item.\
+  /// The command argument is used by the library to choose which command to run when the button is clicked.
+  /// The custom_id is formatted as `command/id`
+  pub fn set_id<T: ToString, U: ToString>(mut self, command: T, id: U) -> Self {
+    self.custom_id = Some(format!("{}/{}", command.to_string(), id.to_string()));
+    self
+  }
+
+  /// Set the label of the menu action item
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = label.to_string();
+    self
+  }
+
+  /// Set the style of the menu action item
+  pub fn set_style(mut self, style: MenuActionItemStyle) -> Self {
+    self.style = Some(style);
+    self
+  }
+
+  /// Set the description of the menu action item
+  pub fn set_description<T: ToString>(mut self, description: T) -> Self {
+    self.description = Some(description.to_string());
+    self
+  }
+
+  /// Set the url for a link-style menu action item
+  pub fn set_url<T: ToString>(mut self, url: T) -> Self {
+    self.url = Some(url.to_string());
+    self
+  }
+
+  /// Set the emoji of the menu action item
+  pub fn set_emoji(mut self, emoji: Emoji) -> Self {
+    self.emoji = Some(emoji);
+    self
+  }
+
+  /// Set the disabled state of the menu action item
+  pub fn set_disabled(mut self, disabled: bool) -> Self {
+    self.disabled = Some(disabled);
+    self
+  }
+}
+
+impl ColorPicker {
+  /// Creates a new color picker
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::COLOR_PICKER,
+      id: None,
+      custom_id: String::new(),
+      required: None,
+      default: None,
+      value: None,
+    }
+  }
+
+  /// Set the custom ID for a color picker
+  pub fn set_id<T: ToString>(mut self, id: T) -> Self {
+    self.custom_id = id.to_string();
+    self
+  }
+
+  /// Set the required state of the color picker
+  pub fn set_required(mut self, required: bool) -> Self {
+    self.required = Some(required);
+    self
+  }
+
+  /// Set the color picker default value
+  pub fn set_default<T: TryInto<Color>>(mut self, color: T) -> Result<Self, T::Error> {
+    let color = color.try_into()?;
+    self.default = Some(color);
+    Ok(self)
+  }
+}
+
 impl UnfurledMediaItem {
   /// Creates a new unfurled media item from an url
   pub fn new<T: ToString>(url: T) -> Self {
@@ -2188,6 +2654,12 @@ impl From<Container> for Component {
   }
 }
 
+impl From<Collapsible> for Component {
+  fn from(value: Collapsible) -> Self {
+    Self::Collapsible(value)
+  }
+}
+
 impl From<Label> for Component {
   fn from(value: Label) -> Self {
     Self::Label(value)
@@ -2197,6 +2669,24 @@ impl From<Label> for Component {
 impl From<FileUpload> for Component {
   fn from(value: FileUpload) -> Self {
     Self::FileUpload(value)
+  }
+}
+
+impl From<OverflowMenu> for Component {
+  fn from(value: OverflowMenu) -> Self {
+    Self::OverflowMenu(value)
+  }
+}
+
+impl From<MenuActionItem> for Component {
+  fn from(value: MenuActionItem) -> Self {
+    Self::MenuActionItem(Box::new(value))
+  }
+}
+
+impl From<ColorPicker> for Component {
+  fn from(value: ColorPicker) -> Self {
+    Self::ColorPicker(value)
   }
 }
 
@@ -2260,6 +2750,12 @@ impl Default for Container {
   }
 }
 
+impl Default for Collapsible {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
 impl Default for FileUpload {
   fn default() -> Self {
     Self::new()
@@ -2279,6 +2775,24 @@ impl Default for CheckboxGroup {
 }
 
 impl Default for Checkbox {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Default for OverflowMenu {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Default for OverflowMenuGroup {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Default for ColorPicker {
   fn default() -> Self {
     Self::new()
   }
@@ -2336,6 +2850,10 @@ impl<'de> serde::Deserialize<'de> for Component {
       21 => Component::RadioGroup(RadioGroup::deserialize(value).map_err(de::Error::custom)?),
       22 => Component::CheckboxGroup(CheckboxGroup::deserialize(value).map_err(de::Error::custom)?),
       23 => Component::Checkbox(Checkbox::deserialize(value).map_err(de::Error::custom)?),
+      24 => Component::Collapsible(Collapsible::deserialize(value).map_err(de::Error::custom)?),
+      25 => Component::OverflowMenu(OverflowMenu::deserialize(value).map_err(de::Error::custom)?),
+      26 => Component::MenuActionItem(Box::new(MenuActionItem::deserialize(value).map_err(de::Error::custom)?)),
+      28 => Component::ColorPicker(ColorPicker::deserialize(value).map_err(de::Error::custom)?),
       _ => Component::Unknown,
     })
   }
