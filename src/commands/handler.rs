@@ -551,6 +551,11 @@ impl CommandInput {
     self.component_type.as_ref().is_some_and(|t| matches!(t, ComponentType::CHANNEL_SELECT))
   }
 
+  /// Returns true if the interaction is for a menu action item
+  pub fn is_menu_action_item(&self) -> bool {
+    self.component_type.as_ref().is_some_and(|t| matches!(t, ComponentType::MENU_ACTION_ITEM))
+  }
+
   /// Returns true if the interaction is for autocompletion
   pub fn is_autocomplete(&self) -> bool {
     matches!(self.interaction_type, InteractionType::APPLICATION_COMMAND_AUTOCOMPLETE)

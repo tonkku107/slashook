@@ -66,6 +66,10 @@ pub enum ComponentType {
   CHECKBOX_GROUP = 22,
   /// Single checkbox for yes/no choice
   CHECKBOX = 23,
+  /// Menu for additional actions
+  OVERFLOW_MENU = 25,
+  /// Action item for an Overflow Menu
+  MENU_ACTION_ITEM = 26,
   /// A component that hasn't been implemented yet
   #[serde(other)]
   UNKNOWN,
@@ -107,6 +111,10 @@ pub enum Component {
   CheckboxGroup(CheckboxGroup),
   /// Single checkbox for yes/no choice
   Checkbox(Checkbox),
+  /// Menu for additional actions
+  OverflowMenu(OverflowMenu),
+  /// Action item for an Overflow Menu
+  MenuActionItem(Box<MenuActionItem>),
   /// A component that hasn't been implemented yet
   Unknown,
 }
@@ -566,6 +574,66 @@ pub struct Checkbox {
   pub value: Option<bool>,
 }
 
+/// An Overflow Menu component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct OverflowMenu {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  pub id: Option<i64>,
+  /// 1 to 8 groups; max 8 Menu Action Items across all groups
+  pub groups: Vec<OverflowMenuGroup>,
+}
+
+/// Discord Overflow Menu Group Object
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct OverflowMenuGroup {
+  /// Header text displayed above the group; 1-80 characters
+  pub label: Option<String>,
+  /// 1 to 8 Menu Action Items
+  pub components: Vec<MenuActionItem>,
+}
+
+/// A Menu Action Item component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct MenuActionItem {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  pub id: Option<i64>,
+  /// Developer-defined identifier for the item; 1-100 characters
+  pub custom_id: Option<String>,
+  /// Text that appears on the item; 1-80 characters
+  pub label: String,
+  /// A [menu action item style](MenuActionItemStyle) (defaults to `DEFAULT`)
+  pub style: Option<MenuActionItemStyle>,
+  /// Text that appears below the label; 1-100 characters
+  pub description: Option<String>,
+  /// URL for link-style items; max 512 characters
+  pub url: Option<String>,
+  /// An emoji to be shown on the item
+  pub emoji: Option<Emoji>,
+  /// Whether the item is disabled (defaults to `false`)
+  pub disabled: Option<bool>,
+}
+
+/// Discord Menu Action Item Styles
+#[derive(Serialize_repr, Deserialize_repr, Default, Clone, Debug)]
+#[repr(u8)]
+#[allow(non_camel_case_types)]
+pub enum MenuActionItemStyle {
+  /// A standard action
+  #[default]
+  DEFAULT = 1,
+  /// An action with irreversible consequences
+  DANGER = 2,
+  /// Navigates to a URL
+  LINK = 3,
+  /// A menu action item style that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
+}
+
 /// Discord Unfurled Media Item Object
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct UnfurledMediaItem {
@@ -899,6 +967,7 @@ impl ActionRow {
       match component {
         Component::Button(_) => used_slots += 1,
         Component::SelectMenu(_) => used_slots += 5,
+        Component::OverflowMenu(_) => used_slots += 1,
         _ => {}
       }
     }
@@ -2105,6 +2174,118 @@ impl Checkbox {
   }
 }
 
+impl OverflowMenu {
+  /// Creates a new overflow menu
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::OVERFLOW_MENU,
+      id: None,
+      groups: Vec::new(),
+    }
+  }
+
+  /// Add a group to the overflow menu
+  pub fn add_group(mut self, group: OverflowMenuGroup) -> Self {
+    self.groups.push(group);
+    self
+  }
+
+  /// Set the groups on the overflow menu
+  pub fn set_groups(mut self, groups: Vec<OverflowMenuGroup>) -> Self {
+    self.groups = groups;
+    self
+  }
+}
+
+impl OverflowMenuGroup {
+  /// Creates a new overflow menu groups
+  pub fn new() -> Self {
+    Self {
+      label: None,
+      components: Vec::new()
+    }
+  }
+
+  /// Set a label on the overflow menu group
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = Some(label.to_string());
+    self
+  }
+
+  /// Add a menu action item to the overflow menu group
+  pub fn add_item(mut self, item: MenuActionItem) -> Self {
+    self.components.push(item);
+    self
+  }
+
+  /// Set the items on the overflow menu group
+  pub fn set_items(mut self, items: Vec<MenuActionItem>) -> Self {
+    self.components = items;
+    self
+  }
+}
+
+impl MenuActionItem {
+  /// Creates a new menu action item
+  pub fn new<T: ToString>(label: T) -> Self {
+    Self {
+      component_type: ComponentType::MENU_ACTION_ITEM,
+      id: None,
+      custom_id: None,
+      label: label.to_string(),
+      style: None,
+      description: None,
+      url: None,
+      emoji: None,
+      disabled: None
+    }
+  }
+
+  /// Set the custom_id for a menu action item.\
+  /// The command argument is used by the library to choose which command to run when the button is clicked.
+  /// The custom_id is formatted as `command/id`
+  pub fn set_id<T: ToString, U: ToString>(mut self, command: T, id: U) -> Self {
+    self.custom_id = Some(format!("{}/{}", command.to_string(), id.to_string()));
+    self
+  }
+
+  /// Set the label of the menu action item
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = label.to_string();
+    self
+  }
+
+  /// Set the style of the menu action item
+  pub fn set_style(mut self, style: MenuActionItemStyle) -> Self {
+    self.style = Some(style);
+    self
+  }
+
+  /// Set the description of the menu action item
+  pub fn set_description<T: ToString>(mut self, description: T) -> Self {
+    self.description = Some(description.to_string());
+    self
+  }
+
+  /// Set the url for a link-style menu action item
+  pub fn set_url<T: ToString>(mut self, url: T) -> Self {
+    self.url = Some(url.to_string());
+    self
+  }
+
+  /// Set the emoji of the menu action item
+  pub fn set_emoji(mut self, emoji: Emoji) -> Self {
+    self.emoji = Some(emoji);
+    self
+  }
+
+  /// Set the disabled state of the menu action item
+  pub fn set_disabled(mut self, disabled: bool) -> Self {
+    self.disabled = Some(disabled);
+    self
+  }
+}
+
 impl UnfurledMediaItem {
   /// Creates a new unfurled media item from an url
   pub fn new<T: ToString>(url: T) -> Self {
@@ -2200,6 +2381,18 @@ impl From<FileUpload> for Component {
   }
 }
 
+impl From<OverflowMenu> for Component {
+  fn from(value: OverflowMenu) -> Self {
+    Self::OverflowMenu(value)
+  }
+}
+
+impl From<MenuActionItem> for Component {
+  fn from(value: MenuActionItem) -> Self {
+    Self::MenuActionItem(Box::new(value))
+  }
+}
+
 impl Default for Components {
   fn default() -> Self {
     Self::new()
@@ -2284,6 +2477,18 @@ impl Default for Checkbox {
   }
 }
 
+impl Default for OverflowMenu {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Default for OverflowMenuGroup {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
 impl From<SelectMenuType> for ComponentType {
   fn from(menu_type: SelectMenuType) -> Self {
     match menu_type {
@@ -2336,6 +2541,8 @@ impl<'de> serde::Deserialize<'de> for Component {
       21 => Component::RadioGroup(RadioGroup::deserialize(value).map_err(de::Error::custom)?),
       22 => Component::CheckboxGroup(CheckboxGroup::deserialize(value).map_err(de::Error::custom)?),
       23 => Component::Checkbox(Checkbox::deserialize(value).map_err(de::Error::custom)?),
+      25 => Component::OverflowMenu(OverflowMenu::deserialize(value).map_err(de::Error::custom)?),
+      26 => Component::MenuActionItem(Box::new(MenuActionItem::deserialize(value).map_err(de::Error::custom)?)),
       _ => Component::Unknown,
     })
   }
