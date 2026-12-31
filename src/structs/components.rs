@@ -341,6 +341,9 @@ pub enum TextInputStyle {
   SHORT = 1,
   /// A multi-line input
   PARAGRAPH = 2,
+  /// Text input style that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
 }
 
 /// A Section component
@@ -381,6 +384,29 @@ pub struct Thumbnail {
   pub description: Option<String>,
   /// Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false`
   pub spoiler: Option<bool>,
+  /// A [thumbnail size](ThumbnailSize). Defaults to `LARGE_RESPONSIVE`
+  pub size: Option<ThumbnailSize>,
+}
+
+/// Discord Thumbnail Sizes
+#[derive(Serialize_repr, Deserialize_repr, Default, Clone, Debug)]
+#[repr(u8)]
+#[allow(non_camel_case_types)]
+pub enum ThumbnailSize {
+  /// Large responsive
+  #[default]
+  LARGE_RESPONSIVE = 0,
+  /// Large
+  LARGE = 1,
+  /// Medium Responsive
+  MEDIUM_RESPONSIVE = 2,
+  /// Medium
+  MEDIUM = 3,
+  /// Small
+  SMALL = 4,
+  /// Thumbnail size that hasn't been implemented yet
+  #[serde(other)]
+  UNKNOWN,
 }
 
 /// A Media Gallery component
@@ -1547,6 +1573,7 @@ impl Thumbnail {
       media: UnfurledMediaItem::new(url),
       description: None,
       spoiler: None,
+      size: None,
     }
   }
 
@@ -1583,6 +1610,12 @@ impl Thumbnail {
   /// ```
   pub fn set_spoiler(mut self, spoiler: bool) -> Self {
     self.spoiler = Some(spoiler);
+    self
+  }
+
+  /// Sets the thumbnail size
+  pub fn set_thumbnail_size(mut self, size: ThumbnailSize) -> Self {
+    self.size = Some(size);
     self
   }
 }
