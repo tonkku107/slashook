@@ -160,6 +160,7 @@ pub struct ActionRow {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Components inside this row
   pub components: Vec<Component>,
@@ -175,20 +176,27 @@ pub struct Button {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// One of [button styles](ButtonStyle)
   pub style: ButtonStyle,
   /// Text that appears on the button, max 80 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub label: Option<String>,
   /// An emoji to be shown on the button
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub emoji: Option<Emoji>,
   /// A developer-defined identifier for the button, max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub custom_id: Option<String>,
   /// Identifier for a purchasable [SKU](super::monetization::SKU), only available when using premium-style buttons
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub sku_id: Option<Snowflake>,
   /// A url for link-style buttons
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub url: Option<String>,
   /// Whether the button is disabled (default `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub disabled: Option<bool>,
 }
 
@@ -220,25 +228,33 @@ pub struct SelectMenu {
   #[serde(rename = "type")]
   pub(crate) component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A developer-defined identifier for the select menu, max 100 characters
   pub custom_id: String,
   /// Specified choices in a select menu (only required and available for string selects; max 25)
-  #[serde(default)]
+  #[serde(default, skip_serializing_if = "Option::is_none")]
   pub options: Option<Vec<SelectOption>>,
   /// List of channel types to include in the channel select component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub channel_types: Option<Vec<ChannelType>>,
   /// Custom placeholder text if nothing is selected or default, max 150 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub placeholder: Option<String>,
   /// List of default values for auto-populated select menu components; number of default values must be in the range defined by `min_values` and `max_values`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default_values: Option<Vec<DefaultValue>>,
   /// The minimum number of items that must be chosen; default 1, min 0, max 25
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// The maximum number of items that can be chosen; default 1, max 25
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether the select menu is required to answer in a modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// Whether select menu is disabled in a message (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub disabled: Option<bool>,
   /// Resolved entities from selected options
   #[serde(skip_serializing)]
@@ -270,10 +286,13 @@ pub struct SelectOption {
   /// The dev-defined value of the option, max 100 characters
   pub value: String,
   /// An additional description of the option, max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// An emoji to be shown with the option
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub emoji: Option<Emoji>,
   /// Will render this option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -309,6 +328,7 @@ pub struct TextInput {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A developer-defined identifier for the input, max 100 characters
   pub custom_id: String,
@@ -320,14 +340,19 @@ pub struct TextInput {
   #[deprecated = "Use the Label component instead"]
   pub label: String,
   /// The minimum input length for a text input, min 0, max 4000
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_length: Option<i64>,
   /// The maximum input length for a text input, min 1, max 4000
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_length: Option<i64>,
   /// Whether this component is required to be filled (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// A pre-filled value for this component, max 4000 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub value: Option<String>,
   /// Custom placeholder text if the input is empty; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub placeholder: Option<String>,
 }
 
@@ -352,6 +377,7 @@ pub struct Section {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// One to three child components representing the content of the section that is contextually associated to the accessory
   pub components: Vec<Component>,
@@ -365,6 +391,7 @@ pub struct TextDisplay {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Text that will be displayed similar to a message
   #[serde(default)]
@@ -377,14 +404,18 @@ pub struct Thumbnail {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// A url or attachment provided as an [unfurled media item](UnfurledMediaItem)
   pub media: UnfurledMediaItem,
   /// Alt text for the media, max 1024 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
   /// A [thumbnail size](ThumbnailSize). Defaults to `LARGE_RESPONSIVE`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub size: Option<ThumbnailSize>,
 }
 
@@ -415,6 +446,7 @@ pub struct MediaGallery {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// 1 to 10 media gallery items
   pub items: Vec<MediaGalleryItem>,
@@ -426,8 +458,10 @@ pub struct MediaGalleryItem {
   /// A url or attachment provided as an [unfurled media item](UnfurledMediaItem)
   pub media: UnfurledMediaItem,
   /// Alt text for the media, max 1024 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Whether the media should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
 }
 
@@ -437,10 +471,12 @@ pub struct File {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// This unfurled media item is unique in that it **only** supports attachment references using the `attachment://<filename>` syntax
   pub file: UnfurledMediaItem,
   /// Whether the media should be a spoiler (or blurred out). Defaults to `false`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
   /// The name of the file. This field is ignored and provided by the API as part of the response
   #[serde(skip_serializing)]
@@ -456,10 +492,13 @@ pub struct Separator {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Whether a visual divider should be displayed in the component. Defaults to `true`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub divider: Option<bool>,
   /// Size of separator padding. Defaults to [`SeparatorSpacing::SMALL`]
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spacing: Option<SeparatorSpacing>,
 }
 
@@ -483,12 +522,15 @@ pub struct Container {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Child components that are encapsulated within the Container
   pub components: Vec<Component>,
   /// Color for the accent on the container as RGB from `0x000000` to `0xFFFFFF`
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub accent_color: Option<Color>,
   /// Whether the container should be a spoiler (or blurred out). Defaults to `false`.
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub spoiler: Option<bool>,
 }
 
@@ -498,6 +540,7 @@ pub struct Collapsible {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// 1 to 10 collapsible items
   pub items: Vec<CollapsibleItem>,
@@ -509,8 +552,10 @@ pub struct CollapsibleItem {
   /// Text displayed for the item; 1-100 characters
   pub label: String,
   /// Text displayed below the label; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Whether the item is expanded when the message is first displayed (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub expanded: Option<bool>,
   /// Components shown when the item is expanded; at least 1
   pub components: Vec<Component>,
@@ -527,6 +572,7 @@ pub struct Label {
   #[serde(default)]
   pub label: String,
   /// An optional description text for the label
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// The component within the label
   pub component: Box<Component>,
@@ -538,18 +584,24 @@ pub struct FileUpload {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// ID for the file upload; 1-100 characters
   pub custom_id: String,
   /// Minimum number of items that must be uploaded (defaults to 1); min 0, max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// Maximum number of items that can be uploaded (defaults to 1); max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether the file upload requires files to be uploaded before submitting the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// [File types to filter for](https://docs.discord.com/developers/reference#file-type-filtering); can be `image`, `video`, `audio`, or any dot-prefixed extension such as `.pdf`; max 10
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub file_types: Option<Vec<String>>,
   /// IDs of the uploaded files found in the [resolved data](InteractionDataResolved)
+  #[serde(skip_serializing)]
   pub values: Option<Vec<Snowflake>>,
 }
 
@@ -559,6 +611,7 @@ pub struct RadioGroup {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
@@ -566,8 +619,10 @@ pub struct RadioGroup {
   #[serde(default)]
   pub options: Vec<RadioGroupOption>,
   /// Whether a selection is required to submit the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// The value of the selected option, or `None` if no option is selected
+  #[serde(skip_serializing)]
   pub value: Option<String>,
 }
 
@@ -579,8 +634,10 @@ pub struct RadioGroupOption {
   /// User-facing label of the option; max 100 characters
   pub label: String,
   /// Optional description for the option; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Shows the option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -590,6 +647,7 @@ pub struct CheckboxGroup {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
@@ -597,12 +655,16 @@ pub struct CheckboxGroup {
   #[serde(default)]
   pub options: Vec<CheckboxGroupOption>,
   /// Minimum number of items that must be chosen; min 0, max 10 (defaults to 1);
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub min_values: Option<i64>,
   /// Maximum number of items that can be chosen; min 1, max 10 (defaults to the number of options)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub max_values: Option<i64>,
   /// Whether selecting within the group is required (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// The values of the selected options, or an empty array `[]` if no options are selected
+  #[serde(skip_serializing)]
   pub values: Option<Vec<String>>,
 }
 
@@ -614,8 +676,10 @@ pub struct CheckboxGroupOption {
   /// User-facing label of the option; max 100 characters
   pub label: String,
   /// Optional description for the option; max 100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// Shows the option as selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
 }
 
@@ -625,12 +689,15 @@ pub struct Checkbox {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
   /// Whether the checkbox is selected by default
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<bool>,
   /// The state of the checkbox (`true` if checked, `false` if unchecked)
+  #[serde(skip_serializing)]
   pub value: Option<bool>,
 }
 
@@ -640,6 +707,7 @@ pub struct OverflowMenu {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// 1 to 8 groups; max 8 Menu Action Items across all groups
   pub groups: Vec<OverflowMenuGroup>,
@@ -649,6 +717,7 @@ pub struct OverflowMenu {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct OverflowMenuGroup {
   /// Header text displayed above the group; 1-80 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub label: Option<String>,
   /// 1 to 8 Menu Action Items
   pub components: Vec<MenuActionItem>,
@@ -660,20 +729,27 @@ pub struct MenuActionItem {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the item; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub custom_id: Option<String>,
   /// Text that appears on the item; 1-80 characters
   pub label: String,
   /// A [menu action item style](MenuActionItemStyle) (defaults to `DEFAULT`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub style: Option<MenuActionItemStyle>,
   /// Text that appears below the label; 1-100 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub description: Option<String>,
   /// URL for link-style items; max 512 characters
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub url: Option<String>,
   /// An emoji to be shown on the item
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub emoji: Option<Emoji>,
   /// Whether the item is disabled (defaults to `false`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub disabled: Option<bool>,
 }
 
@@ -700,14 +776,18 @@ pub struct ColorPicker {
   #[serde(rename = "type")]
   component_type: ComponentType,
   /// Optional identifier for component
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub id: Option<i64>,
   /// Developer-defined identifier for the input; 1-100 characters
   pub custom_id: String,
   /// Whether a color is required to submit the modal (defaults to `true`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub required: Option<bool>,
   /// Color that is pre-selected when the modal opens, from `0x000000` (`0`) to `0xFFFFFF` (`16777215`)
+  #[serde(skip_serializing_if = "Option::is_none")]
   pub default: Option<Color>,
   /// The selected color, or `None` if required is `false` and no color is selected
+  #[serde(skip_serializing)]
   pub value: Option<Color>,
 }
 
