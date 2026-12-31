@@ -66,6 +66,8 @@ pub enum ComponentType {
   CHECKBOX_GROUP = 22,
   /// Single checkbox for yes/no choice
   CHECKBOX = 23,
+  /// Expandable group of components
+  COLLAPSIBLE = 24,
   /// Menu for additional actions
   OVERFLOW_MENU = 25,
   /// Action item for an Overflow Menu
@@ -111,6 +113,8 @@ pub enum Component {
   CheckboxGroup(CheckboxGroup),
   /// Single checkbox for yes/no choice
   Checkbox(Checkbox),
+  /// Expandable group of components
+  Collapsible(Collapsible),
   /// Menu for additional actions
   OverflowMenu(OverflowMenu),
   /// Action item for an Overflow Menu
@@ -456,6 +460,30 @@ pub struct Container {
   pub accent_color: Option<Color>,
   /// Whether the container should be a spoiler (or blurred out). Defaults to `false`.
   pub spoiler: Option<bool>,
+}
+
+/// A Collapsible component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Collapsible {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  pub id: Option<i64>,
+  /// 1 to 10 collapsible items
+  pub items: Vec<CollapsibleItem>,
+}
+
+/// Discord Collapsible Item Object
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct CollapsibleItem {
+  /// Text displayed for the item; 1-100 characters
+  pub label: String,
+  /// Text displayed below the label; 1-100 characters
+  pub description: Option<String>,
+  /// Whether the item is expanded when the message is first displayed (defaults to `false`)
+  pub expanded: Option<bool>,
+  /// Components shown when the item is expanded; at least 1
+  pub components: Vec<Component>,
 }
 
 /// A Label component
@@ -1725,6 +1753,65 @@ impl Container {
   }
 }
 
+impl Collapsible {
+  /// Creates a new collapsible
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::COLLAPSIBLE,
+      id: None,
+      items: Vec::new(),
+    }
+  }
+
+  /// Add an item to the collapsible
+  pub fn add_item(mut self, item: CollapsibleItem) -> Self {
+    self.items.push(item);
+    self
+  }
+
+  /// Set the items on the collapsible
+  pub fn set_items(mut self, items: Vec<CollapsibleItem>) -> Self {
+    self.items = items;
+    self
+  }
+}
+
+impl CollapsibleItem {
+  /// Creates a new collapsible item
+  pub fn new<T: ToString>(label: T) -> Self {
+    Self {
+      label: label.to_string(),
+      description: None,
+      expanded: None,
+      components: Vec::new(),
+    }
+  }
+
+  /// Set the label of the collapsible item
+  pub fn set_label<T: ToString>(mut self, label: T) -> Self {
+    self.label = label.to_string();
+    self
+  }
+
+  /// Set the description of the collapsible item
+  pub fn set_description<T: ToString>(mut self, description: T) -> Self {
+    self.description = Some(description.to_string());
+    self
+  }
+
+  /// Set the expanded state of the collapsible item
+  pub fn set_expanded(mut self, expanded: bool) -> Self {
+    self.expanded = Some(expanded);
+    self
+  }
+
+  /// Add a component to the collapsible item
+  pub fn add_component<C: Into<Component>>(mut self, component: C) -> Self {
+    self.components.push(component.into());
+    self
+  }
+}
+
 impl Label {
   /// Creates a new Label. Component can be set with [`set_component`](Label::set_component) or [`Components`]
   /// ```
@@ -2369,6 +2456,12 @@ impl From<Container> for Component {
   }
 }
 
+impl From<Collapsible> for Component {
+  fn from(value: Collapsible) -> Self {
+    Self::Collapsible(value)
+  }
+}
+
 impl From<Label> for Component {
   fn from(value: Label) -> Self {
     Self::Label(value)
@@ -2448,6 +2541,12 @@ impl Default for Separator {
 }
 
 impl Default for Container {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl Default for Collapsible {
   fn default() -> Self {
     Self::new()
   }
@@ -2541,6 +2640,7 @@ impl<'de> serde::Deserialize<'de> for Component {
       21 => Component::RadioGroup(RadioGroup::deserialize(value).map_err(de::Error::custom)?),
       22 => Component::CheckboxGroup(CheckboxGroup::deserialize(value).map_err(de::Error::custom)?),
       23 => Component::Checkbox(Checkbox::deserialize(value).map_err(de::Error::custom)?),
+      24 => Component::Collapsible(Collapsible::deserialize(value).map_err(de::Error::custom)?),
       25 => Component::OverflowMenu(OverflowMenu::deserialize(value).map_err(de::Error::custom)?),
       26 => Component::MenuActionItem(Box::new(MenuActionItem::deserialize(value).map_err(de::Error::custom)?)),
       _ => Component::Unknown,
