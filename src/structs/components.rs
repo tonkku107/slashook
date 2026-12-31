@@ -521,6 +521,8 @@ pub struct FileUpload {
   pub max_values: Option<i64>,
   /// Whether the file upload requires files to be uploaded before submitting the modal (defaults to `true`)
   pub required: Option<bool>,
+  /// [File types to filter for](https://docs.discord.com/developers/reference#file-type-filtering); can be `image`, `video`, `audio`, or any dot-prefixed extension such as `.pdf`; max 10
+  pub file_types: Option<Vec<String>>,
   /// IDs of the uploaded files found in the [resolved data](InteractionDataResolved)
   pub values: Option<Vec<Snowflake>>,
 }
@@ -1924,6 +1926,7 @@ impl FileUpload {
       min_values: None,
       max_values: None,
       required: None,
+      file_types: None,
       values: None,
     }
   }
@@ -1973,6 +1976,12 @@ impl FileUpload {
   /// ```
   pub fn set_required(mut self, required: bool) -> Self {
     self.required = Some(required);
+    self
+  }
+
+  /// Set file type filter of the file upload
+  pub fn set_file_types<T: ToString>(mut self, file_types: Vec<T>) -> Self {
+    self.file_types = Some(file_types.into_iter().map(|t| t.to_string()).collect());
     self
   }
 }
