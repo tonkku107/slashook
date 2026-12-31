@@ -72,6 +72,8 @@ pub enum ComponentType {
   OVERFLOW_MENU = 25,
   /// Action item for an Overflow Menu
   MENU_ACTION_ITEM = 26,
+  /// Color selection input
+  COLOR_PICKER = 28,
   /// A component that hasn't been implemented yet
   #[serde(other)]
   UNKNOWN,
@@ -119,6 +121,8 @@ pub enum Component {
   OverflowMenu(OverflowMenu),
   /// Action item for an Overflow Menu
   MenuActionItem(Box<MenuActionItem>),
+  /// Color selection input
+  ColorPicker(ColorPicker),
   /// A component that hasn't been implemented yet
   Unknown,
 }
@@ -662,6 +666,23 @@ pub enum MenuActionItemStyle {
   UNKNOWN,
 }
 
+/// A Color Picker component
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct ColorPicker {
+  #[serde(rename = "type")]
+  component_type: ComponentType,
+  /// Optional identifier for component
+  pub id: Option<i64>,
+  /// Developer-defined identifier for the input; 1-100 characters
+  pub custom_id: String,
+  /// Whether a color is required to submit the modal (defaults to `true`)
+  pub required: Option<bool>,
+  /// Color that is pre-selected when the modal opens, from `0x000000` (`0`) to `0xFFFFFF` (`16777215`)
+  pub default: Option<Color>,
+  /// The selected color, or `None` if required is `false` and no color is selected
+  pub value: Option<Color>,
+}
+
 /// Discord Unfurled Media Item Object
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct UnfurledMediaItem {
@@ -958,6 +979,28 @@ impl Components {
           panic!("The label can only contain one component.");
         };
         label = label.set_component(Component::Checkbox(checkbox));
+        self.0.push(Component::Label(label));
+      },
+      _ => panic!("Component is not a label"),
+    }
+
+    self
+  }
+
+  /// Adds a color picker to the last label\
+  /// Note: color pickers are only valid for modals.
+  ///
+  /// ## Panics
+  /// Will panic if the label cannot fit any more color pickers
+  pub fn add_color_picker(mut self, color_picker: ColorPicker) -> Self {
+    let component = self.0.pop().expect("No label abailable");
+
+    match component {
+      Component::Label(mut label) => {
+        let Component::Unknown = *label.component else {
+          panic!("The label can only contain one component.");
+        };
+        label = label.set_component(Component::ColorPicker(color_picker));
         self.0.push(Component::Label(label));
       },
       _ => panic!("Component is not a label"),
@@ -2373,6 +2416,39 @@ impl MenuActionItem {
   }
 }
 
+impl ColorPicker {
+  /// Creates a new color picker
+  pub fn new() -> Self {
+    Self {
+      component_type: ComponentType::COLOR_PICKER,
+      id: None,
+      custom_id: String::new(),
+      required: None,
+      default: None,
+      value: None,
+    }
+  }
+
+  /// Set the custom ID for a color picker
+  pub fn set_id<T: ToString>(mut self, id: T) -> Self {
+    self.custom_id = id.to_string();
+    self
+  }
+
+  /// Set the required state of the color picker
+  pub fn set_required(mut self, required: bool) -> Self {
+    self.required = Some(required);
+    self
+  }
+
+  /// Set the color picker default value
+  pub fn set_default<T: TryInto<Color>>(mut self, color: T) -> Result<Self, T::Error> {
+    let color = color.try_into()?;
+    self.default = Some(color);
+    Ok(self)
+  }
+}
+
 impl UnfurledMediaItem {
   /// Creates a new unfurled media item from an url
   pub fn new<T: ToString>(url: T) -> Self {
@@ -2486,6 +2562,12 @@ impl From<MenuActionItem> for Component {
   }
 }
 
+impl From<ColorPicker> for Component {
+  fn from(value: ColorPicker) -> Self {
+    Self::ColorPicker(value)
+  }
+}
+
 impl Default for Components {
   fn default() -> Self {
     Self::new()
@@ -2588,6 +2670,12 @@ impl Default for OverflowMenuGroup {
   }
 }
 
+impl Default for ColorPicker {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
 impl From<SelectMenuType> for ComponentType {
   fn from(menu_type: SelectMenuType) -> Self {
     match menu_type {
@@ -2643,6 +2731,7 @@ impl<'de> serde::Deserialize<'de> for Component {
       24 => Component::Collapsible(Collapsible::deserialize(value).map_err(de::Error::custom)?),
       25 => Component::OverflowMenu(OverflowMenu::deserialize(value).map_err(de::Error::custom)?),
       26 => Component::MenuActionItem(Box::new(MenuActionItem::deserialize(value).map_err(de::Error::custom)?)),
+      28 => Component::ColorPicker(ColorPicker::deserialize(value).map_err(de::Error::custom)?),
       _ => Component::Unknown,
     })
   }

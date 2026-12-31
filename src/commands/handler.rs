@@ -342,6 +342,11 @@ impl CommandHandler {
           let value = OptionValue::Boolean(checkbox.value.unwrap_or_default());
           input.args.insert(checkbox.custom_id, value);
         },
+        Component::ColorPicker(color_picker) => {
+          if let Some(value) = color_picker.value {
+            input.args.insert(color_picker.custom_id, OptionValue::Integer(value.0.into()));
+          }
+        },
         _ => {}
       }
     }
